@@ -1,0 +1,1783 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SixPleasureNine - Toko Online Pastel</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #FDFBF7;
+      color: #3D3B38;
+    }
+    .pastel-card {
+      background-color: #FFFFFF;
+      border-color: #EFECE6;
+    }
+    .pastel-sage {
+      background-color: #E3EFE8;
+      color: #2F5D46;
+    }
+    .pastel-sage-btn {
+      background-color: #6B9E83;
+      color: #FFFFFF;
+    }
+    .pastel-sage-btn:hover {
+      background-color: #5A8A70;
+    }
+    .pastel-peach {
+      background-color: #FCECE4;
+      color: #8C4A2E;
+    }
+    .pastel-lavender {
+      background-color: #EFEAF7;
+      color: #5A4A78;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-white/95 backdrop-blur border-b border-[#EFECE6] sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5 cursor-pointer shrink-0" onclick="setNav('beranda')">
+        <div class="w-9 h-9 rounded-xl pastel-sage flex items-center justify-center font-bold text-base border border-[#CFE2D7]">
+          <i class="fa-solid fa-store"></i>
+        </div>
+        <span id="storeNameHeader" class="font-bold text-lg sm:text-xl tracking-tight text-[#3D3B38]">SixPleasureNine</span>
+      </div>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden lg:flex items-center gap-1.5">
+        <button id="navBerandaDesktop" onclick="setNav('beranda')" class="px-3.5 py-2 rounded-xl text-sm font-semibold transition pastel-sage">
+          <i class="fa-solid fa-house mr-1.5"></i>Beranda
+        </button>
+        <button id="navTerlarisDesktop" onclick="setNav('terlaris')" class="px-3.5 py-2 rounded-xl text-sm font-medium text-[#6C6862] hover:bg-[#F7F4EE] transition">
+          <i class="fa-solid fa-fire mr-1.5"></i>Terlaris
+        </button>
+      </nav>
+
+      <!-- Search Desktop -->
+      <div class="hidden md:flex flex-1 max-w-sm relative">
+        <input
+          type="text"
+          id="searchInputDesktop"
+          placeholder="Cari produk pastel..."
+          class="w-full pl-9 pr-4 py-2 bg-[#FAF8F4] border border-[#E6E1D8] rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-[#8BB8A0]"
+        />
+        <i class="fa-solid fa-search absolute left-3.5 top-2.5 text-[#9C968E] text-sm"></i>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="adminBtn" onclick="handleAdminButton()" class="flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-[#55524D] hover:bg-[#F5F1EA] border border-[#E8E3DA] rounded-xl transition">
+          <i class="fa-solid fa-user-shield text-[#6B9E83]"></i>
+          <span class="hidden sm:inline" id="adminBtnText">Admin</span>
+        </button>
+
+        <button id="logoutBtn" onclick="logoutAdmin()" class="hidden items-center gap-1.5 px-3 py-2 text-sm font-medium text-[#9E4747] bg-[#FDECEC] hover:bg-[#FADADA] rounded-xl transition">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span class="hidden sm:inline">Logout</span>
+        </button>
+
+        <button onclick="toggleCart()" class="relative flex items-center gap-2 pastel-sage-btn px-3.5 py-2 rounded-xl text-sm font-semibold shadow-xs transition">
+          <i class="fa-solid fa-cart-shopping"></i>
+          <span class="hidden sm:inline">Keranjang</span>
+          <span id="cartCount" class="bg-white text-[#2F5D46] text-xs font-bold px-1.5 py-0.5 rounded-full">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Nav & Search -->
+    <div class="lg:hidden px-4 pb-2.5 flex items-center gap-2 overflow-x-auto">
+      <button id="navBerandaMobile" onclick="setNav('beranda')" class="px-3 py-1.5 rounded-full text-xs font-semibold shrink-0 pastel-sage">
+        <i class="fa-solid fa-house mr-1"></i>Beranda
+      </button>
+      <button id="navTerlarisMobile" onclick="setNav('terlaris')" class="px-3 py-1.5 rounded-full text-xs font-medium shrink-0 bg-[#F7F4EE] text-[#6C6862]">
+        <i class="fa-solid fa-fire mr-1"></i>Terlaris
+      </button>
+    </div>
+
+    <div class="md:hidden px-4 pb-3">
+      <div class="relative">
+        <input
+          type="text"
+          id="searchInputMobile"
+          placeholder="Cari produk..."
+          class="w-full pl-9 pr-4 py-2 bg-[#FAF8F4] border border-[#E6E1D8] rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-[#8BB8A0]"
+        />
+        <i class="fa-solid fa-search absolute left-3.5 top-2.5 text-[#9C968E] text-sm"></i>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl w-full mx-auto px-4 py-6 flex-1">
+    <!-- Filter & Sort Bar -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+      <div class="flex flex-wrap items-center gap-2" id="categoryFilters"></div>
+
+      <div class="flex items-center gap-2 self-start sm:self-auto">
+        <label for="sortSelect" class="text-xs font-medium text-[#757069]">Urutkan:</label>
+        <select id="sortSelect" onchange="handleSortChange()" class="bg-white border border-[#E6E1D8] rounded-xl px-3 py-1.5 text-xs font-medium text-[#3D3B38] focus:outline-none focus:ring-2 focus:ring-[#8BB8A0]">
+          <option value="terbaru">Terbaru</option>
+          <option value="terlaris">Terlaris</option>
+          <option value="termurah">Harga Terendah</option>
+          <option value="termahal">Harga Tertinggi</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Grid SixPleasureNine (4 kolom desktop, scroll ke bawah) -->
+    <div id="productGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6"></div>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden text-center py-16">
+      <div class="w-16 h-16 rounded-2xl pastel-lavender mx-auto flex items-center justify-center text-2xl mb-3">
+        <i class="fa-solid fa-box-open"></i>
+      </div>
+      <p class="text-[#6C6862] text-base font-medium">Produk tidak ditemukan.</p>
+    </div>
+  </main>
+
+  <!-- Modal Pratinjau Produk -->
+  <div id="previewModal" class="fixed inset-0 bg-black/40 backdrop-blur-[1px] z-50 hidden items-center justify-center p-4" onclick="closePreviewModal(event)">
+    <div class="bg-white rounded-2xl max-w-xl w-full overflow-hidden shadow-xl border border-[#EFECE6]" onclick="event.stopPropagation()">
+      <div class="p-4 border-b border-[#EFECE6] flex items-center justify-between bg-[#FAF8F4]">
+        <span id="previewCategory" class="text-xs font-semibold px-3 py-1 rounded-full pastel-sage">Kategori</span>
+        <button onclick="closePreviewModal()" class="text-[#757069] hover:text-[#3D3B38] w-8 h-8 rounded-full hover:bg-[#EFECE6] flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="aspect-square max-h-80 w-full rounded-xl overflow-hidden bg-[#F7F4EE] border border-[#EFECE6] mx-auto">
+          <img id="previewImage" src="" alt="" class="w-full h-full object-cover" />
+        </div>
+        <div id="previewThumbs" class="flex flex-wrap gap-2 justify-center"></div>
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <h3 id="previewTitle" class="text-lg font-bold text-[#3D3B38]"></h3>
+            <p id="previewSold" class="text-xs text-[#757069] mt-0.5"></p>
+          </div>
+          <p id="previewPrice" class="text-lg font-bold text-[#2F5D46] shrink-0"></p>
+        </div>
+        <button id="previewAddBtn" class="w-full pastel-sage-btn py-3 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition">
+          <i class="fa-solid fa-cart-plus"></i> Tambah ke Keranjang
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sidebar Keranjang -->
+  <div id="cartOverlay" onclick="toggleCart()" class="fixed inset-0 bg-black/35 z-40 hidden"></div>
+  <aside id="cartSidebar" class="fixed top-0 right-0 h-full w-full max-w-md bg-white z-50 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col border-l border-[#EFECE6]">
+    <div class="p-4 border-b border-[#EFECE6] flex items-center justify-between bg-[#FAF8F4]">
+      <h2 class="text-base font-bold flex items-center gap-2 text-[#3D3B38]">
+        <span class="w-8 h-8 rounded-lg pastel-sage flex items-center justify-center text-sm">
+          <i class="fa-solid fa-cart-shopping"></i>
+        </span>
+        Keranjang Belanja
+      </h2>
+      <button onclick="toggleCart()" class="text-[#757069] hover:text-[#3D3B38] text-xl px-2">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div id="cartItems" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+
+    <div class="p-4 border-t border-[#EFECE6] bg-[#FAF8F4]">
+      <div class="flex justify-between items-center mb-3">
+        <span class="text-sm text-[#6C6862] font-medium">Total Belanja</span>
+        <span id="cartTotal" class="text-lg font-bold text-[#2F5D46]">Rp 0</span>
+      </div>
+      <button onclick="openCheckout()" id="checkoutBtn" class="w-full pastel-sage-btn disabled:opacity-40 py-3 rounded-xl text-sm font-semibold transition">
+        Lanjut ke Checkout
+      </button>
+    </div>
+  </aside>
+
+  <!-- Modal Checkout -->
+  <div id="checkoutModal" class="fixed inset-0 bg-black/40 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-xl border border-[#EFECE6]">
+      <div class="p-4 border-b border-[#EFECE6] flex items-center justify-between sticky top-0 bg-white">
+        <h3 class="text-base font-bold text-[#3D3B38]">Checkout Pesanan</h3>
+        <button onclick="closeCheckout()" class="text-[#757069] hover:text-[#3D3B38] text-xl">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="checkoutForm" onsubmit="submitOrder(event)" class="p-4 space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-[#55524D] mb-1">ID Telegram</label>
+          <input type="text" id="buyerName" required class="w-full border border-[#E6E1D8] bg-[#FAF8F4] rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#8BB8A0] focus:outline-none" placeholder="Masukkan nama Anda" />
+        </div>
+  
+
+        <div>
+          <label class="block text-xs font-semibold text-[#55524D] mb-1">Metode Pembayaran</label>
+          <select id="paymentMethod" onchange="togglePaymentDetails()" class="w-full border border-[#E6E1D8] bg-[#FAF8F4] rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#8BB8A0] focus:outline-none">
+            <option value="QRIS">QRIS (Semua E-Wallet & M-Banking)</option>
+          </select>
+        </div>
+
+        <!-- Box QRIS -->
+        <div id="qrisBox" class="border border-[#D5C9E8] pastel-lavender rounded-2xl p-4 text-center space-y-2.5">
+          <div class="flex items-center justify-center gap-2 font-bold text-xs">
+            <i class="fa-solid fa-qrcode"></i>
+            <span>Scan QRIS untuk Membayar</span>
+          </div>
+          <div class="bg-white p-2.5 rounded-xl inline-block shadow-2xs border border-[#EFECE6]">
+            <img id="qrisImagePreview" src="" alt="QRIS Toko" class="w-44 h-44 object-contain mx-auto" />
+          </div>
+          <div>
+            <p class="text-[11px] opacity-80">Total yang harus dibayar:</p>
+            <p id="qrisTotalAmount" class="text-base font-bold">Rp 0</p>
+          </div>
+        </div>
+
+        <div class="bg-[#FAF8F4] p-3 rounded-xl border border-[#EFECE6] text-sm flex justify-between font-bold text-[#3D3B38]">
+          <span>Total Tagihan:</span>
+          <span id="checkoutTotal" class="text-[#2F5D46]">Rp 0</span>
+        </div>
+        <div class="bg-[#FAF8F4] p-3 rounded-xl border border-[#EFECE6] text-xs font-semibold text-[#3D3B38] space-y-2.5">
+          <p>JIKA SUDAH PAYMENT SILAKAN SS PEMBAYARAN DAN KONFIRMASI ADMIN</p>
+          <p class="text-[#2F5D46] font-bold break-all">telegram: t.me/Sixpleasureninereborn / t.me/sixpleasureninerebornbot</p>
+          <div>
+            <label for="tgConfirmTarget" class="block text-[11px] font-semibold text-[#55524D] mb-1">Tujuan Konfirmasi Otomatis Telegram</label>
+            <select id="tgConfirmTarget" class="w-full border border-[#E6E1D8] bg-white rounded-xl px-3 py-1.5 text-xs font-medium text-[#3D3B38] focus:ring-2 focus:ring-[#8BB8A0] focus:outline-none">
+              <option value="sixpleasureninerebornbot" selected>Bot(t.me/sixpleasureninerebornbot)</option>
+              <option value="Sixpleasureninereborn"></option>
+            </select>
+          </div>
+          <div class="pt-1 border-t border-[#EFECE6] space-y-2">
+            <label class="block text-[11px] font-semibold text-[#55524D]">Bukti Screenshot Pembayaran (Opsional)</label>
+            <div class="flex items-center gap-2.5">
+              <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold pastel-peach border border-[#F0D4C5] hover:opacity-90 transition shrink-0">
+                <i class="fa-solid fa-camera"></i>
+                <span>Pilih Screenshot</span>
+                <input type="file" id="paymentSsFile" accept="image/*" onchange="handlePaymentSsUpload(event)" class="hidden" />
+              </label>
+              <span id="paymentSsName" class="text-[11px] text-[#757069] truncate">Belum ada SS dipilih</span>
+              <button type="button" id="clearPaymentSsBtn" onclick="clearPaymentSs()" class="hidden text-[11px] text-[#9E4747] hover:underline ml-auto shrink-0">Hapus</button>
+            </div>
+            <img id="paymentSsPreview" src="" alt="Preview Bukti Pembayaran" class="hidden max-h-36 rounded-xl border border-[#E6E1D8] bg-white object-contain mx-auto p-1" />
+          </div>
+        </div>
+        <button
+          type="button"
+          onclick="confirmBuyerPurchased()"
+          class="w-full pastel-sage-btn py-3 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition shadow-2xs"
+        >
+          <i class="fa-solid fa-circle-check"></i>
+          Saya Sudah Membeli Konten (Catat & Konfirmasi)
+        </button>
+
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Login Admin -->
+  <div id="loginModal" class="fixed inset-0 bg-black/40 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full shadow-xl p-6 border border-[#EFECE6]">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-base font-bold text-[#3D3B38]">Login Admin</h3>
+        <button onclick="closeLoginModal()" class="text-[#757069] hover:text-[#3D3B38]">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form onsubmit="loginAdmin(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-[#55524D] mb-1">Username</label>
+          <input type="text" id="adminUsername" required class="w-full border border-[#E6E1D8] bg-[#FAF8F4] rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#8BB8A0] focus:outline-none" placeholder="" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-[#55524D] mb-1">Password</label>
+          <input type="password" id="adminPassword" required class="w-full border border-[#E6E1D8] bg-[#FAF8F4] rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#8BB8A0] focus:outline-none" placeholder="" />
+        </div>
+        <p id="loginError" class="text-xs text-[#9E4747] hidden">Username atau password salah!</p>
+        <button type="submit" class="w-full pastel-sage-btn py-2.5 rounded-xl text-sm font-semibold transition">
+          Masuk
+        </button>
+  
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Panel Admin -->
+  <div id="adminModal" class="fixed inset-0 bg-black/40 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-xl overflow-hidden border border-[#EFECE6]">
+      <div class="p-4 border-b border-[#EFECE6] flex items-center justify-between pastel-sage">
+        <h3 class="text-base font-bold flex items-center gap-2">
+          <i class="fa-solid fa-sliders"></i> Panel Admin - Kelola Toko & SixPleasureNine
+        </h3>
+        <button onclick="closeAdminModal()" class="text-[#2F5D46] hover:opacity-75 text-xl">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-4 space-y-5">
+        <!-- Pengaturan Nama Toko & QRIS -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-[#FAF8F4] border border-[#EFECE6] rounded-2xl p-4">
+            <h4 class="font-bold text-[#3D3B38] mb-2 text-xs flex items-center gap-1.5">
+              <i class="fa-solid fa-store text-[#6B9E83]"></i> Pengaturan Nama Toko
+            </h4>
+            <div class="flex gap-2">
+              <input type="text" id="adminStoreName" placeholder="Masukkan nama toko..." class="flex-1 border border-[#E6E1D8] rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#8BB8A0] focus:outline-none bg-white" />
+              <button onclick="saveStoreName()" class="pastel-sage-btn px-4 py-2 rounded-xl text-xs font-semibold transition">
+                Simpan
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-[#FAF8F4] border border-[#EFECE6] rounded-2xl p-4 space-y-2.5">
+            <h4 class="font-bold text-[#3D3B38] text-xs flex items-center gap-1.5">
+              <i class="fa-solid fa-qrcode text-[#6B9E83]"></i> Pengaturan Gambar QRIS Toko
+            </h4>
+            <div class="flex gap-2">
+              <input type="text" id="adminQrisUrl" oninput="handleQrisUrlInput()" placeholder="URL gambar QRIS atau upload galeri..." class="flex-1 border border-[#E6E1D8] rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#8BB8A0] focus:outline-none bg-white" />
+              <button type="button" onclick="saveQrisUrl()" class="pastel-sage-btn px-4 py-2 rounded-xl text-xs font-semibold transition shrink-0">
+                Simpan
+              </button>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-0.5">
+              <div class="flex items-center gap-2 min-w-0">
+                <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold pastel-peach border border-[#F0D4C5] hover:opacity-90 transition shrink-0">
+                  <i class="fa-solid fa-image"></i>
+                  <span>Upload Galeri</span>
+                  <input type="file" id="qrisGalleryFile" accept="image/*" onchange="handleQrisGalleryUpload(event)" class="hidden" />
+                </label>
+                <span id="qrisGalleryFileName" class="text-[11px] text-[#757069] truncate">Belum ada file QRIS</span>
+              </div>
+              <img id="adminQrisPreview" src="" alt="Preview QRIS" class="w-11 h-11 object-contain rounded-lg border border-[#E6E1D8] bg-white p-0.5 shrink-0" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Sinkronisasi Katalog Publik Semua Orang -->
+        <div class="bg-[#FAF8F4] border border-[#EFECE6] rounded-2xl p-4 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="font-bold text-xs text-[#3D3B38] flex items-center gap-1.5">
+              <i class="fa-solid fa-cloud-arrow-up text-[#6B9E83]"></i> Sinkronisasi Katalog Publik (Terlihat Semua Orang)
+            </h4>
+            <span id="syncStatusBadge" class="text-[11px] px-2.5 py-0.5 rounded-full pastel-lavender font-semibold">Mode Lokal (Export/Import JSON)</span>
+          </div>
+          <p class="text-[11px] text-[#757069]">
+            Agar produk yang di-upload langsung muncul di semua device & pengunjung tanpa perlu import manual, hubungkan endpoint JSON/REST (mis. JSONBin/API) atau gunakan file <code class="bg-white px-1 py-0.5 rounded border border-[#E6E1D8]">catalog.json</code> di hosting yang sama.
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input type="text" id="adminSyncEndpoint" placeholder="URL Endpoint GET/PUT JSON" class="sm:col-span-2 border border-[#E6E1D8] rounded-xl px-3 py-2 text-xs bg-white focus:ring-2 focus:ring-[#8BB8A0] focus:outline-none" />
+            <input type="password" id="adminSyncApiKey" placeholder="X-Master-Key / Bearer Token" class="border border-[#E6E1D8] rounded-xl px-3 py-2 text-xs bg-white focus:ring-2 focus:ring-[#8BB8A0] focus:outline-none" />
+          </div>
+          <div class="flex flex-wrap items-center gap-2 pt-0.5">
+            <button type="button" onclick="saveSyncConfigAndPush()" class="pastel-sage-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition">
+              <i class="fa-solid fa-upload mr-1"></i>Simpan & Publikasikan Katalog
+            </button>
+            <button type="button" onclick="pullSharedCatalog(true)" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white text-[#3D3B38] border border-[#E6E1D8] hover:bg-[#F7F4EE] transition">
+              <i class="fa-solid fa-rotate mr-1"></i>Muat Ulang Katalog Publik
+            </button>
+            <button type="button" onclick="createPublicJsonBin()" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold pastel-peach border border-[#F0D4C5] hover:opacity-90 transition">
+              <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>Buat Endpoint Publik Otomatis
+            </button>
+          </div>
+          <p id="publicShareLinkBox" class="hidden text-[11px] text-[#2F5D46] bg-[#E3EFE8]/60 border border-[#CFE2D7] rounded-xl px-3 py-2 break-all"></p>
+        </div>
+
+        <!-- Form Tambah / Edit Produk (Kembali ke semula + Upload Galeri) -->
+        <form id="productForm" onsubmit="saveProduct(event)" class="bg-[#FAF8F4] p-4 rounded-2xl border border-[#EFECE6] space-y-3">
+          <div class="flex justify-between items-center">
+            <h4 id="formTitle" class="font-bold text-sm text-[#3D3B38]">Tambah Produk Baru</h4>
+            <button type="button" onclick="resetProductForm()" class="text-xs text-[#757069] hover:text-[#3D3B38] underline">Batal Edit</button>
+          </div>
+          <input type="hidden" id="editProductId" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-[#55524D] mb-1">Nama Produk</label>
+              <input type="text" id="prodName" required class="w-full border border-[#E6E1D8] rounded-xl px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-[#8BB8A0] focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-[#55524D] mb-1">Kategori</label>
+              <select id="prodCategory" class="w-full border border-[#E6E1D8] rounded-xl px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-[#8BB8A0] focus:outline-none">
+                <option value="Satuan">Satuan</option>
+                <option value="VIP">VIP</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-[#55524D] mb-1">Harga (Rp)</label>
+              <input type="number" id="prodPrice" required min="1" class="w-full border border-[#E6E1D8] rounded-xl px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-[#8BB8A0] focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-[#55524D] mb-1">URL Gambar Produk</label>
+              <input type="text" id="prodImage" oninput="handleUrlInput()" class="w-full border border-[#E6E1D8] rounded-xl px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-[#8BB8A0] focus:outline-none" placeholder="https://... atau upload dari galeri" />
+            </div>
+          </div>
+
+          <!-- Upload Beberapa Foto dari Galeri -->
+          <div class="pt-1 space-y-2">
+            <label class="block text-xs font-medium text-[#55524D]">Atau Upload Beberapa Foto dari Galeri</label>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <label class="cursor-pointer inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold pastel-peach border border-[#F0D4C5] hover:opacity-90 transition">
+                <i class="fa-solid fa-images"></i>
+                <span>Pilih Foto dari Galeri</span>
+                <input type="file" id="prodGalleryFile" accept="image/*" multiple onchange="handleGalleryUpload(event)" class="hidden" />
+              </label>
+              <button type="button" onclick="clearGalleryImages()" class="px-3 py-2 rounded-xl text-xs font-medium text-[#757069] hover:text-[#3D3B38] bg-white border border-[#E6E1D8] transition">
+                Hapus Semua Foto
+              </button>
+              <span id="galleryFileName" class="text-xs text-[#757069]">Belum ada foto dipilih</span>
+            </div>
+            <div id="galleryThumbsContainer" class="flex flex-wrap gap-2 pt-1"></div>
+          </div>
+
+          <div class="flex items-center gap-3 pt-1">
+            <img id="imagePreview" src="https://via.placeholder.com/60" class="w-14 h-14 object-cover rounded-xl border border-[#E6E1D8] bg-white" alt="Preview" />
+            <button type="submit" class="pastel-sage-btn px-5 py-2 rounded-xl text-xs font-semibold transition">
+              Simpan Produk
+            </button>
+          </div>
+        </form>
+
+        <!-- Daftar Produk Admin -->
+        <div>
+          <div class="flex flex-wrap justify-between items-center gap-2 mb-2.5">
+            <h4 class="font-bold text-sm text-[#3D3B38]">Daftar Produk (<span id="adminProductCount">0</span>)</h4>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="exportCatalogJson()" class="px-2.5 py-1 rounded-lg text-xs font-semibold pastel-sage border border-[#CFE2D7] hover:opacity-90 transition">
+                <i class="fa-solid fa-file-export mr-1"></i>Export JSON
+              </button>
+              <label class="cursor-pointer px-2.5 py-1 rounded-lg text-xs font-semibold pastel-lavender border border-[#D5C9E8] hover:opacity-90 transition">
+                <i class="fa-solid fa-file-import mr-1"></i>Import JSON
+                <input type="file" id="importCatalogJsonInput" accept="application/json,.json" onchange="importCatalogJson(event)" class="hidden" />
+              </label>
+              <button type="button" onclick="resetToDefault()" class="text-xs text-[#9E4747] hover:underline font-medium">
+                <i class="fa-solid fa-rotate-left"></i> Reset Data Default
+              </button>
+            </div>
+          </div>
+          <div class="overflow-x-auto border border-[#EFECE6] rounded-xl">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-[#FAF8F4] text-[#6C6862] text-xs uppercase border-b border-[#EFECE6]">
+                <tr>
+                  <th class="px-3 py-2">Produk</th>
+                  <th class="px-3 py-2">Kategori</th>
+                  <th class="px-3 py-2">Harga</th>
+                  <th class="px-3 py-2 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="adminProductTable" class="divide-y divide-[#EFECE6] bg-white"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Laporan Penjualan (Sertakan ID Telegram) -->
+        <div class="bg-[#FAF8F4] border border-[#EFECE6] rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="font-bold text-sm text-[#3D3B38] flex items-center gap-1.5">
+                <i class="fa-solid fa-receipt text-[#6B9E83]"></i> Laporan Penjualan (<span id="salesCountBadge">0</span>)
+              </h4>
+              <p class="text-[11px] text-[#757069]">Total Omzet Tercatat: <span id="salesTotalRevenue" class="font-bold text-[#2F5D46]">Rp 0</span></p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="addManualSalePrompt()" class="px-3 py-1.5 rounded-xl text-xs font-semibold pastel-sage-btn transition">
+                <i class="fa-solid fa-plus mr-1"></i>Catat Manual
+              </button>
+              <button type="button" onclick="clearSalesReport()" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-[#9E4747] bg-[#FDECEC] hover:bg-[#FADADA] transition">
+                <i class="fa-solid fa-trash-can mr-1"></i>Hapus Laporan
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto border border-[#EFECE6] rounded-xl bg-white">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-[#FAF8F4] text-[#6C6862] uppercase border-b border-[#EFECE6]">
+                <tr>
+                  <th class="px-3 py-2">Waktu</th>
+                  <th class="px-3 py-2">ID Telegram</th>
+                  <th class="px-3 py-2">Konten / Item</th>
+                  <th class="px-3 py-2">Total</th>
+                  <th class="px-3 py-2 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="salesReportTable" class="divide-y divide-[#EFECE6]"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 bg-[#3D3B38] text-white px-4 py-2.5 rounded-xl text-xs font-medium shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 z-50"></div>
+
+  <script>
+    const sellerPhone = "6281234567890";
+    const defaultStoreName = "SixPleasureNine";
+    const defaultQrisUrl = "https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=QRIS-SixPleasureNine-PASTEL";
+
+    const defaultProducts = [
+    ]
+
+    const categories = ["Semua", "Satuan", "VIP"];
+    let storeName = localStorage.getItem("SixPleasureNine_pastel_name") || defaultStoreName;
+    let products = JSON.parse(localStorage.getItem("SixPleasureNine_pastel_products")) || [...defaultProducts];
+    let qrisUrl = localStorage.getItem("SixPleasureNine_pastel_qris") || defaultQrisUrl;
+    let salesReport = JSON.parse(localStorage.getItem("SixPleasureNine_pastel_sales")) || [];
+    let cart = [];
+    let currentCategory = "Semua";
+    let currentNav = "beranda";
+    let currentSort = "terbaru";
+    let searchQuery = "";
+    let isAdminLoggedIn = false;
+    let galleryImages = [];
+    let uploadedQrisDataUrl = "";
+    let paymentSsDataUrl = "";
+
+    const formatRp = (num) => "Rp " + Number(num || 0).toLocaleString("id-ID");
+
+    function applyStoreName() {
+      document.title = `${storeName} - Toko Online Pastel`;
+      document.getElementById("storeNameHeader").textContent = storeName;
+      document.getElementById("qrisImagePreview").alt = `QRIS ${storeName}`;
+    }
+
+
+    function saveSalesToStorage() {
+      try {
+        localStorage.setItem("SixPleasureNine_pastel_sales", JSON.stringify(salesReport));
+      } catch (e) {
+        showToast("Gagal menyimpan laporan penjualan ke browser");
+      }
+    }
+
+    function formatOrderTimestamp(dateObj = new Date()) {
+      return dateObj.toLocaleString("id-ID", {
+        day: "2-digit",
+        month: "short",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    function recordSaleEntry({ telegramId, itemsSummary, total, source = "Checkout" }) {
+      const entry = {
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        time: formatOrderTimestamp(),
+        telegramId: telegramId || "-",
+        itemsSummary: itemsSummary || "-",
+        total: Number(total || 0),
+        source
+      };
+      salesReport.unshift(entry);
+      saveSalesToStorage();
+      if (isAdminLoggedIn) {
+        renderSalesReport();
+      }
+      return entry;
+    }
+
+    function handlePaymentSsUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      compressImageFile(file, (compressedDataUrl) => {
+        paymentSsDataUrl = compressedDataUrl;
+        const preview = document.getElementById("paymentSsPreview");
+        const nameEl = document.getElementById("paymentSsName");
+        const clearBtn = document.getElementById("clearPaymentSsBtn");
+        if (preview) {
+          preview.src = compressedDataUrl;
+          preview.classList.remove("hidden");
+        }
+        if (nameEl) nameEl.textContent = file.name;
+        if (clearBtn) clearBtn.classList.remove("hidden");
+        showToast("Screenshot pembayaran terpasang");
+      });
+      event.target.value = "";
+    }
+
+    function clearPaymentSs() {
+      paymentSsDataUrl = "";
+      const fileInput = document.getElementById("paymentSsFile");
+      const preview = document.getElementById("paymentSsPreview");
+      const nameEl = document.getElementById("paymentSsName");
+      const clearBtn = document.getElementById("clearPaymentSsBtn");
+      if (fileInput) fileInput.value = "";
+      if (preview) {
+        preview.src = "";
+        preview.classList.add("hidden");
+      }
+      if (nameEl) nameEl.textContent = "Belum ada SS dipilih";
+      if (clearBtn) clearBtn.classList.add("hidden");
+    }
+
+    function confirmBuyerPurchased() {
+      const tgIdInput = (document.getElementById("buyerName")?.value || "").trim();
+      let telegramId = tgIdInput;
+      if (!telegramId && tgApp && tgApp.initDataUnsafe && tgApp.initDataUnsafe.user) {
+        const u = tgApp.initDataUnsafe.user;
+        telegramId = u.username ? `@${u.username} (${u.id})` : `${u.first_name || "User"} (${u.id})`;
+      }
+      if (!telegramId) {
+        showToast("Masukkan ID Telegram terlebih dahulu");
+        document.getElementById("buyerName")?.focus();
+        return;
+      }
+
+      if (cart.length === 0) {
+        showToast("Keranjang kosong");
+        return;
+      }
+
+      const total = getCartTotal();
+      const itemsSummary = cart.map(item => `${item.name} (${item.qty}x)`).join(", ");
+      const hasSs = Boolean(paymentSsDataUrl);
+
+      cart.forEach(cartItem => {
+        const prod = products.find(p => p.id === cartItem.id);
+        if (prod) {
+          prod.sold = (prod.sold || 0) + cartItem.qty;
+        }
+      });
+      saveProductsToStorage();
+
+      recordSaleEntry({
+        telegramId,
+        itemsSummary,
+        total,
+        source: hasSs ? "Pembeli Konfirmasi + SS" : "Pembeli Konfirmasi"
+      });
+
+      const targetSelectEl = document.getElementById("tgConfirmTarget");
+      const targetUsername = (targetSelectEl && targetSelectEl.value) ? targetSelectEl.value : "sixpleasureninerebornbot";
+
+      const confirmText =
+        `/konfirmasi
+` +
+        `Konfirmasi Pembelian Konten - ${storeName}
+` +
+        `ID Telegram: ${telegramId}
+` +
+        `Konten: ${itemsSummary}
+` +
+        `Total: ${formatRp(total)}
+` +
+        `Bukti SS: ${hasSs ? "Terlampir di form (kirimkan juga foto SS ke bot/admin)" : "Kirimkan foto SS pembayaran ke bot/admin"}
+` +
+        `Status: Sudah melakukan pembayaran (menunggu verifikasi SS admin)`;
+
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        navigator.clipboard.writeText(confirmText).catch(() => {});
+      }
+
+      const encodedConfirm = encodeURIComponent(confirmText);
+      const botStartParam = btoa(unescape(encodeURIComponent(
+        `BUY|${telegramId}|${total}|${itemsSummary}`
+      ))).replace(/=/g, "").slice(0, 64);
+      const tgBotDirectUrl = targetUsername === "sixpleasureninerebornbot"
+        ? `https://t.me/sixpleasureninerebornbot?start=${encodeURIComponent(botStartParam)}&text=${encodedConfirm}`
+        : `https://t.me/${targetUsername}?text=${encodedConfirm}`;
+
+      if (isTelegramWebApp && tgApp) {
+        try {
+          if (typeof tgApp.sendData === "function" && tgApp.initData) {
+            tgApp.sendData(JSON.stringify({
+              type: "PURCHASE_CONFIRMED",
+              autoToBot: targetUsername === "sixpleasureninerebornbot",
+              botUsername: "sixpleasureninerebornbot",
+              store: storeName,
+              target: targetUsername,
+              telegramId,
+              items: itemsSummary,
+              total,
+              hasSs,
+              message: confirmText
+            }));
+          }
+        } catch (err) {
+          console.warn("tgApp.sendData warning:", err);
+        }
+        if (typeof tgApp.openTelegramLink === "function") {
+          tgApp.openTelegramLink(tgBotDirectUrl);
+        } else if (typeof tgApp.openLink === "function") {
+          tgApp.openLink(tgBotDirectUrl);
+        }
+      } else {
+        window.open(tgBotDirectUrl, "_blank");
+      }
+
+      cart = [];
+      updateCartUI();
+      pullSharedCatalog(false);
+      renderProducts();
+      renderAdminTable();
+      closeCheckout();
+      document.getElementById("checkoutForm").reset();
+      clearPaymentSs();
+      showToast("Pembelian tercatat & konfirmasi dibuka");
+    }
+
+    function addManualSalePrompt() {
+      const telegramId = prompt("Masukkan ID Telegram pembeli (contoh: @username atau 123456789):");
+      if (!telegramId || !telegramId.trim()) return;
+      const itemsSummary = prompt("Masukkan nama konten/produk yang dibeli:");
+      if (!itemsSummary || !itemsSummary.trim()) return;
+      const totalRaw = prompt("Masukkan total pembayaran (angka saja, contoh: 50000):");
+      const total = parseInt((totalRaw || "0").replace(/[^0-9]/g, ""), 10) || 0;
+
+      recordSaleEntry({
+        telegramId: telegramId.trim(),
+        itemsSummary: itemsSummary.trim(),
+        total,
+        source: "Manual Admin"
+      });
+      showToast("Laporan penjualan manual ditambahkan");
+    }
+
+    function deleteSaleEntry(id) {
+      if (!confirm("Hapus catatan penjualan ini?")) return;
+      salesReport = salesReport.filter(s => s.id !== id);
+      saveSalesToStorage();
+      renderSalesReport();
+      showToast("Catatan penjualan dihapus");
+    }
+
+    function clearSalesReport() {
+      if (!confirm("Hapus semua laporan penjualan?")) return;
+      salesReport = [];
+      saveSalesToStorage();
+      renderSalesReport();
+      showToast("Semua laporan penjualan dihapus");
+    }
+
+    function renderSalesReport() {
+      const tbody = document.getElementById("salesReportTable");
+      const badge = document.getElementById("salesCountBadge");
+      const revEl = document.getElementById("salesTotalRevenue");
+      if (!tbody || !badge || !revEl) return;
+
+      badge.textContent = salesReport.length;
+      const totalRevenue = salesReport.reduce((sum, s) => sum + Number(s.total || 0), 0);
+      revEl.textContent = formatRp(totalRevenue);
+
+      if (salesReport.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="px-3 py-6 text-center text-[#9C968E]">Belum ada data penjualan tercatat.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = salesReport.map(s => `
+        <tr class="hover:bg-[#FAF8F4]">
+          <td class="px-3 py-2 text-[#757069] whitespace-nowrap">${s.time}</td>
+          <td class="px-3 py-2 font-semibold text-[#3D3B38] break-all">${s.telegramId}</td>
+          <td class="px-3 py-2 text-[#55524D]">${s.itemsSummary}</td>
+          <td class="px-3 py-2 font-bold text-[#2F5D46] whitespace-nowrap">${formatRp(s.total)}</td>
+          <td class="px-3 py-2 text-right">
+            <button type="button" onclick="deleteSaleEntry(${s.id})" class="text-[#9E4747] hover:opacity-75" title="Hapus">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.remove("translate-y-20", "opacity-0");
+      setTimeout(() => toast.classList.add("translate-y-20", "opacity-0"), 2400);
+    }
+
+    function saveProductsToStorage() {
+      try {
+        localStorage.setItem("SixPleasureNine_pastel_products", JSON.stringify(products));
+      } catch (e) {
+        showToast("Ukuran gambar terlalu besar untuk penyimpanan browser");
+      }
+    }
+
+    function setNav(nav) {
+      currentNav = nav;
+      if (nav === "terlaris") {
+        currentSort = "terlaris";
+        document.getElementById("sortSelect").value = "terlaris";
+      } else if (currentSort === "terlaris") {
+        currentSort = "terbaru";
+        document.getElementById("sortSelect").value = "terbaru";
+      }
+
+      const bDesk = document.getElementById("navBerandaDesktop");
+      const tDesk = document.getElementById("navTerlarisDesktop");
+      const bMob = document.getElementById("navBerandaMobile");
+      const tMob = document.getElementById("navTerlarisMobile");
+
+      if (nav === "terlaris") {
+        tDesk.className = "px-3.5 py-2 rounded-xl text-sm font-semibold transition pastel-peach";
+        bDesk.className = "px-3.5 py-2 rounded-xl text-sm font-medium text-[#6C6862] hover:bg-[#F7F4EE] transition";
+        tMob.className = "px-3 py-1.5 rounded-full text-xs font-semibold shrink-0 pastel-peach";
+        bMob.className = "px-3 py-1.5 rounded-full text-xs font-medium shrink-0 bg-[#F7F4EE] text-[#6C6862]";
+      } else {
+        bDesk.className = "px-3.5 py-2 rounded-xl text-sm font-semibold transition pastel-sage";
+        tDesk.className = "px-3.5 py-2 rounded-xl text-sm font-medium text-[#6C6862] hover:bg-[#F7F4EE] transition";
+        bMob.className = "px-3 py-1.5 rounded-full text-xs font-semibold shrink-0 pastel-sage";
+        tMob.className = "px-3 py-1.5 rounded-full text-xs font-medium shrink-0 bg-[#F7F4EE] text-[#6C6862]";
+      }
+
+      renderProducts();
+    }
+
+    function handleSortChange() {
+      currentSort = document.getElementById("sortSelect").value;
+      currentNav = currentSort === "terlaris" ? "terlaris" : "beranda";
+      setNav(currentNav);
+    }
+
+    function renderCategories() {
+      const container = document.getElementById("categoryFilters");
+      container.innerHTML = categories.map(cat => `
+        <button
+          onclick="filterCategory('${cat}')"
+          class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
+            currentCategory === cat
+              ? "pastel-sage-btn shadow-2xs"
+              : "bg-white text-[#6C6862] border border-[#E6E1D8] hover:bg-[#F7F4EE]"
+          }"
+        >${cat}</button>
+      `).join("");
+    }
+
+    function filterCategory(cat) {
+      currentCategory = cat;
+      renderCategories();
+      renderProducts();
+    }
+
+    function getSortedFilteredProducts() {
+      let list = products.filter(p => {
+        const matchCat = currentCategory === "Semua" || p.category === currentCategory;
+        const matchSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase());
+        return matchCat && matchSearch;
+      });
+
+      if (currentSort === "terlaris") {
+        list.sort((a, b) => (b.sold || 0) - (a.sold || 0));
+      } else if (currentSort === "termurah") {
+        list.sort((a, b) => a.price - b.price);
+      } else if (currentSort === "termahal") {
+        list.sort((a, b) => b.price - a.price);
+      } else {
+        list.sort((a, b) => b.id - a.id);
+      }
+
+      return list;
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById("productGrid");
+      const empty = document.getElementById("emptyState");
+      const filtered = getSortedFilteredProducts();
+
+      if (filtered.length === 0) {
+        grid.innerHTML = "";
+        empty.classList.remove("hidden");
+        return;
+      }
+
+      empty.classList.add("hidden");
+      grid.innerHTML = filtered.map(p => `
+        <div onclick="openPreviewModal(${p.id})" class="pastel-card rounded-2xl border hover:shadow-md transition overflow-hidden flex flex-col cursor-pointer group">
+          <div class="relative aspect-square bg-[#F7F4EE] overflow-hidden">
+            <img src="${p.image}" alt="${p.name}" class="w-full h-full object-cover group-hover:scale-103 transition duration-300" />
+            <span class="absolute top-2.5 left-2.5 pastel-sage text-[11px] font-semibold px-2.5 py-0.5 rounded-full">
+              ${p.category}
+            </span>
+          </div>
+          <div class="p-3.5 sm:p-4 flex flex-col flex-1">
+            <h3 class="font-semibold text-sm text-[#3D3B38] line-clamp-2 mb-1">${p.name}</h3>
+            <p class="text-[11px] text-[#8A857D] mb-2">${p.sold || 0} terjual</p>
+            <p class="text-[#2F5D46] font-bold text-sm sm:text-base mb-3 mt-auto">${formatRp(p.price)}</p>
+            <button onclick="event.stopPropagation(); addToCart(${p.id})" class="w-full bg-[#F4F8F6] hover:pastel-sage-btn text-[#2F5D46] hover:text-white border border-[#D7E6DD] py-2 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-plus"></i> Tambah
+            </button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function openPreviewModal(id) {
+      const p = products.find(item => item.id === id);
+      if (!p) return;
+      const imgs = (Array.isArray(p.images) && p.images.length > 0) ? p.images : [p.image];
+      document.getElementById("previewCategory").textContent = p.category;
+      document.getElementById("previewImage").src = imgs[0];
+      document.getElementById("previewImage").alt = p.name;
+      document.getElementById("previewTitle").textContent = p.name;
+      document.getElementById("previewSold").textContent = `${p.sold || 0} terjual`;
+      document.getElementById("previewPrice").textContent = formatRp(p.price);
+
+      const thumbsEl = document.getElementById("previewThumbs");
+      if (imgs.length > 1) {
+        thumbsEl.innerHTML = imgs.map((src, idx) => `
+          <button type="button" onclick="selectPreviewPhoto('${src.replace(/'/g, "&#39;")}', this)" class="w-12 h-12 rounded-lg overflow-hidden border-2 ${idx === 0 ? "border-[#6B9E83]" : "border-[#EFECE6]"} bg-[#F7F4EE]">
+            <img src="${src}" alt="${p.name} ${idx + 1}" class="w-full h-full object-cover" />
+          </button>
+        `).join("");
+      } else {
+        thumbsEl.innerHTML = "";
+      }
+
+      const addBtn = document.getElementById("previewAddBtn");
+      addBtn.onclick = () => {
+        addToCart(p.id);
+        closePreviewModal();
+      };
+
+      const modal = document.getElementById("previewModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function selectPreviewPhoto(src, btnEl) {
+      document.getElementById("previewImage").src = src;
+      const allBtns = document.querySelectorAll("#previewThumbs button");
+      allBtns.forEach(b => {
+        b.classList.remove("border-[#6B9E83]");
+        b.classList.add("border-[#EFECE6]");
+      });
+      if (btnEl) {
+        btnEl.classList.remove("border-[#EFECE6]");
+        btnEl.classList.add("border-[#6B9E83]");
+      }
+    }
+
+    function closePreviewModal() {
+      const modal = document.getElementById("previewModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function addToCart(id) {
+      const product = products.find(p => p.id === id);
+      if (!product) return;
+      const existing = cart.find(item => item.id === id);
+      if (existing) existing.qty++;
+      else cart.push({ ...product, qty: 1 });
+      updateCartUI();
+      showToast(`${product.name} ditambahkan ke keranjang`);
+    }
+
+    function updateQty(id, delta) {
+      const item = cart.find(i => i.id === id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) cart = cart.filter(i => i.id !== id);
+      updateCartUI();
+    }
+
+    function removeFromCart(id) {
+      cart = cart.filter(i => i.id !== id);
+      updateCartUI();
+    }
+
+    function getCartTotal() {
+      return cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+    }
+
+    function updateCartUI() {
+      const count = cart.reduce((sum, i) => sum + i.qty, 0);
+      document.getElementById("cartCount").textContent = count;
+      const total = getCartTotal();
+      document.getElementById("cartTotal").textContent = formatRp(total);
+      document.getElementById("checkoutBtn").disabled = cart.length === 0;
+
+      const container = document.getElementById("cartItems");
+      if (cart.length === 0) {
+        container.innerHTML = `<div class="text-center text-[#9C968E] py-12"><i class="fa-solid fa-cart-arrow-down text-3xl mb-2"></i><p class="text-sm">Keranjang masih kosong</p></div>`;
+        return;
+      }
+
+      container.innerHTML = cart.map(item => `
+        <div class="flex gap-3 border-b border-[#EFECE6] pb-3">
+          <img src="${item.image}" alt="${item.name}" class="w-16 h-16 object-cover rounded-xl border border-[#EFECE6]" />
+          <div class="flex-1">
+            <h4 class="text-sm font-semibold text-[#3D3B38] line-clamp-1">${item.name}</h4>
+            <p class="text-xs text-[#2F5D46] font-bold mt-0.5">${formatRp(item.price)}</p>
+            <div class="flex items-center gap-2 mt-2">
+              <button onclick="updateQty(${item.id}, -1)" class="w-6 h-6 rounded-lg border border-[#E6E1D8] bg-[#FAF8F4] text-xs">-</button>
+              <span class="text-xs font-semibold w-5 text-center">${item.qty}</span>
+              <button onclick="updateQty(${item.id}, 1)" class="w-6 h-6 rounded-lg border border-[#E6E1D8] bg-[#FAF8F4] text-xs">+</button>
+              <button onclick="removeFromCart(${item.id})" class="ml-auto text-[#9E4747] text-xs"><i class="fa-solid fa-trash"></i></button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function toggleCart() {
+      document.getElementById("cartSidebar").classList.toggle("translate-x-full");
+      document.getElementById("cartOverlay").classList.toggle("hidden");
+    }
+
+    function togglePaymentDetails() {
+      const method = document.getElementById("paymentMethod").value;
+      const qrisBox = document.getElementById("qrisBox");
+      if (method === "QRIS") {
+        qrisBox.classList.remove("hidden");
+        document.getElementById("qrisImagePreview").src = qrisUrl;
+        document.getElementById("qrisTotalAmount").textContent = formatRp(getCartTotal());
+      } else {
+        qrisBox.classList.add("hidden");
+      }
+    }
+
+    function openCheckout() {
+      if (cart.length === 0) return;
+      toggleCart();
+      document.getElementById("checkoutTotal").textContent = formatRp(getCartTotal());
+      togglePaymentDetails();
+      const modal = document.getElementById("checkoutModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeCheckout() {
+      const modal = document.getElementById("checkoutModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function submitOrder(e) {
+      e.preventDefault();
+      const name = document.getElementById("buyerName").value;
+      const phone = document.getElementById("buyerPhone").value;
+      const address = document.getElementById("buyerAddress").value;
+      const payment = document.getElementById("paymentMethod").value;
+
+      let message = `Halo ${storeName}, saya ingin memesan:
+
+`;
+      cart.forEach(item => {
+        message += `- ${item.name} (${item.qty}x) = ${formatRp(item.price * item.qty)}
+`;
+      });
+      message += `
+*Total: ${formatRp(getCartTotal())}*
+`;
+      message += `
+*Data Pembeli:*
+Nama: ${name}
+No. WA: ${phone}
+Alamat: ${address}
+Pembayaran: ${payment}`;
+
+      sendOrderToTelegramOrWhatsApp(message);
+      cart = [];
+      updateCartUI();
+      closeCheckout();
+      document.getElementById("checkoutForm").reset();
+      clearPaymentSs();
+      showToast("Pesanan diarahkan ke WhatsApp");
+    }
+
+    // Admin
+    function handleAdminButton() {
+      if (isAdminLoggedIn) {
+        openAdminModal();
+      } else {
+        const modal = document.getElementById("loginModal");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      }
+    }
+
+    function closeLoginModal() {
+      const modal = document.getElementById("loginModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      document.getElementById("loginError").classList.add("hidden");
+    }
+
+    function loginAdmin(e) {
+      e.preventDefault();
+      const user = document.getElementById("adminUsername").value;
+      const pass = document.getElementById("adminPassword").value;
+      if (user === "spn" && pass === "karangbokir") {
+        isAdminLoggedIn = true;
+        document.getElementById("adminBtnText").textContent = "Panel Admin";
+        document.getElementById("logoutBtn").classList.remove("hidden");
+        document.getElementById("logoutBtn").classList.add("flex");
+        closeLoginModal();
+        openAdminModal();
+        showToast("Berhasil login sebagai Admin");
+      } else {
+        document.getElementById("loginError").classList.remove("hidden");
+      }
+    }
+
+    function logoutAdmin() {
+      isAdminLoggedIn = false;
+      document.getElementById("adminBtnText").textContent = "Admin";
+      document.getElementById("logoutBtn").classList.add("hidden");
+      document.getElementById("logoutBtn").classList.remove("flex");
+      closeAdminModal();
+      showToast("Anda telah logout");
+    }
+
+    function openAdminModal() {
+      document.getElementById("adminStoreName").value = storeName;
+      const isDataQris = qrisUrl.startsWith("data:image");
+      document.getElementById("adminQrisUrl").value = (!isDataQris && qrisUrl !== defaultQrisUrl) ? qrisUrl : "";
+      uploadedQrisDataUrl = isDataQris ? qrisUrl : "";
+      document.getElementById("adminQrisPreview").src = qrisUrl || defaultQrisUrl;
+      document.getElementById("qrisGalleryFileName").textContent = isDataQris ? "QRIS tersimpan dari galeri" : "Belum ada file QRIS";
+      renderAdminTable();
+      renderSalesReport();
+      const modal = document.getElementById("adminModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeAdminModal() {
+      const modal = document.getElementById("adminModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function saveStoreName() {
+      const val = document.getElementById("adminStoreName").value.trim();
+      storeName = val || defaultStoreName;
+      localStorage.setItem("SixPleasureNine_pastel_name", storeName);
+      applyStoreName();
+      showToast(`Nama toko diubah menjadi "${storeName}"`);
+    }
+
+    function handleQrisUrlInput() {
+      const val = document.getElementById("adminQrisUrl").value.trim();
+      if (val) {
+        uploadedQrisDataUrl = "";
+        document.getElementById("qrisGalleryFileName").textContent = "Menggunakan URL QRIS";
+        document.getElementById("adminQrisPreview").src = val;
+      } else if (!uploadedQrisDataUrl) {
+        document.getElementById("adminQrisPreview").src = defaultQrisUrl;
+      }
+    }
+
+    function handleQrisGalleryUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement("canvas");
+          const maxDim = 600;
+          let w = img.width;
+          let h = img.height;
+          if (w > h && w > maxDim) {
+            h = Math.round((h * maxDim) / w);
+            w = maxDim;
+          } else if (h > maxDim) {
+            w = Math.round((w * maxDim) / h);
+            h = maxDim;
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          const compressedDataUrl = canvas.toDataURL("image/jpeg", 0.85);
+
+          uploadedQrisDataUrl = compressedDataUrl;
+          document.getElementById("adminQrisUrl").value = compressedDataUrl;
+          document.getElementById("adminQrisPreview").src = compressedDataUrl;
+          document.getElementById("qrisGalleryFileName").textContent = file.name;
+          showToast("Foto QRIS dari galeri berhasil dimuat");
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveQrisUrl() {
+      const val = uploadedQrisDataUrl || document.getElementById("adminQrisUrl").value.trim();
+      qrisUrl = val || defaultQrisUrl;
+      try {
+        localStorage.setItem("SixPleasureNine_pastel_qris", qrisUrl);
+        document.getElementById("adminQrisPreview").src = qrisUrl;
+        showToast("Gambar QRIS diperbarui");
+      } catch (e) {
+        showToast("Ukuran gambar QRIS terlalu besar untuk penyimpanan browser");
+      }
+    }
+
+    function renderGalleryThumbs() {
+      const container = document.getElementById("galleryThumbsContainer");
+      const nameLabel = document.getElementById("galleryFileName");
+      const previewMain = document.getElementById("imagePreview");
+
+      if (galleryImages.length === 0) {
+        container.innerHTML = "";
+        nameLabel.textContent = "Belum ada foto dipilih";
+        const urlVal = document.getElementById("prodImage").value.trim();
+        previewMain.src = urlVal || "https://via.placeholder.com/60";
+        return;
+      }
+
+      nameLabel.textContent = `${galleryImages.length} foto siap disimpan (foto 1 = utama)`;
+      previewMain.src = galleryImages[0];
+
+      container.innerHTML = galleryImages.map((src, idx) => `
+        <div class="relative w-14 h-14 rounded-xl overflow-hidden border ${idx === 0 ? "border-[#6B9E83] ring-1 ring-[#6B9E83]" : "border-[#E6E1D8]"} bg-white">
+          <img src="${src}" alt="Foto ${idx + 1}" class="w-full h-full object-cover" />
+          <button type="button" onclick="removeGalleryImage(${idx})" title="Hapus foto" class="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-black/65 text-white text-[10px] flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      `).join("");
+    }
+
+    function removeGalleryImage(index) {
+      galleryImages.splice(index, 1);
+      document.getElementById("prodImage").value = galleryImages[0] || "";
+      renderGalleryThumbs();
+    }
+
+    function clearGalleryImages() {
+      galleryImages = [];
+      document.getElementById("prodGalleryFile").value = "";
+      document.getElementById("prodImage").value = "";
+      renderGalleryThumbs();
+    }
+
+    function compressImageFile(file, callback) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement("canvas");
+          const maxDim = 600;
+          let w = img.width;
+          let h = img.height;
+          if (w > h && w > maxDim) {
+            h = Math.round((h * maxDim) / w);
+            w = maxDim;
+          } else if (h > maxDim) {
+            w = Math.round((w * maxDim) / h);
+            h = maxDim;
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          callback(canvas.toDataURL("image/jpeg", 0.78));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleUrlInput() {
+      const url = document.getElementById("prodImage").value.trim();
+      if (url && !url.startsWith("data:image")) {
+        if (galleryImages.length === 0) {
+          galleryImages = [url];
+        } else {
+          galleryImages[0] = url;
+        }
+        document.getElementById("imagePreview").src = url;
+        document.getElementById("galleryFileName").textContent = `${galleryImages.length} foto siap disimpan`;
+      } else if (galleryImages.length === 0) {
+        document.getElementById("imagePreview").src = "https://via.placeholder.com/60";
+      }
+    }
+
+    function handleGalleryUpload(event) {
+      const files = Array.from((event.target.files) || []);
+      if (files.length === 0) return;
+
+      let loadedCount = 0;
+      files.forEach(file => {
+        compressImageFile(file, (compressedDataUrl) => {
+          galleryImages.push(compressedDataUrl);
+          loadedCount++;
+          document.getElementById("prodImage").value = galleryImages[0] || "";
+          renderGalleryThumbs();
+          if (loadedCount === files.length) {
+            showToast(`${files.length} foto dari galeri berhasil dimuat`);
+          }
+        });
+      });
+      event.target.value = "";
+    }
+
+    function renderAdminTable() {
+      document.getElementById("adminProductCount").textContent = products.length;
+      const tbody = document.getElementById("adminProductTable");
+      tbody.innerHTML = products.map(p => `
+        <tr class="hover:bg-[#FAF8F4]">
+          <td class="px-3 py-2 flex items-center gap-2">
+            <img src="${p.image}" class="w-10 h-10 object-cover rounded-lg border border-[#EFECE6]" />
+            <span class="font-medium text-[#3D3B38]">${p.name}</span>
+          </td>
+          <td class="px-3 py-2 text-[#6C6862]">${p.category}</td>
+          <td class="px-3 py-2 font-semibold text-[#2F5D46]">${formatRp(p.price)}</td>
+          <td class="px-3 py-2 text-right space-x-2">
+            <button onclick="editProduct(${p.id})" class="text-[#2F5D46] hover:opacity-75"><i class="fa-solid fa-pen-to-square"></i></button>
+            <button onclick="deleteProduct(${p.id})" class="text-[#9E4747] hover:opacity-75"><i class="fa-solid fa-trash"></i></button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function saveProduct(e) {
+      e.preventDefault();
+      const id = document.getElementById("editProductId").value;
+      const name = document.getElementById("prodName").value.trim();
+      const category = document.getElementById("prodCategory").value;
+      const price = parseInt(document.getElementById("prodPrice").value, 10);
+      const urlInputVal = document.getElementById("prodImage").value.trim();
+      const finalImages = galleryImages.length > 0 ? [...galleryImages] : (urlInputVal ? [urlInputVal] : []);
+      const image = finalImages[0] || "";
+
+      if (!image) {
+        showToast("Pilih foto dari galeri atau isi URL gambar");
+        return;
+      }
+
+      if (id) {
+        const idx = products.findIndex(p => p.id === parseInt(id, 10));
+        if (idx !== -1) {
+          products[idx] = { ...products[idx], name, category, price, image, images: finalImages };
+        }
+        showToast("Produk diperbarui");
+      } else {
+        const newId = products.length > 0 ? Math.max(...products.map(p => p.id)) + 1 : 1;
+        products.push({ id: newId, name, category, price, sold: 0, image, images: finalImages });
+        showToast("Produk baru ditambahkan");
+      }
+
+      saveProductsToStorage();
+      if (syncEndpoint) { pushSharedCatalogToCloud().catch(() => {}); }
+      renderProducts();
+      renderAdminTable();
+      resetProductForm();
+    }
+
+    function editProduct(id) {
+      const p = products.find(item => item.id === id);
+      if (!p) return;
+      document.getElementById("editProductId").value = p.id;
+      document.getElementById("prodName").value = p.name;
+      document.getElementById("prodCategory").value = p.category;
+      document.getElementById("prodPrice").value = p.price;
+      galleryImages = (Array.isArray(p.images) && p.images.length > 0) ? [...p.images] : (p.image ? [p.image] : []);
+      document.getElementById("prodImage").value = galleryImages[0] || "";
+      renderGalleryThumbs();
+      document.getElementById("formTitle").textContent = "Edit Produk";
+    }
+
+    function deleteProduct(id) {
+      if (!confirm("Hapus produk ini?")) return;
+      products = products.filter(p => p.id !== id);
+      cart = cart.filter(c => c.id !== id);
+      saveProductsToStorage();
+      if (syncEndpoint) { pushSharedCatalogToCloud().catch(() => {}); }
+      renderProducts();
+      renderAdminTable();
+      updateCartUI();
+      showToast("Produk dihapus");
+    }
+
+    function resetProductForm() {
+      document.getElementById("productForm").reset();
+      document.getElementById("editProductId").value = "";
+      galleryImages = [];
+      renderGalleryThumbs();
+      document.getElementById("formTitle").textContent = "Tambah Produk Baru";
+    }
+
+    function resetToDefault() {
+      if (!confirm("Kembalikan SixPleasureNine ke data contoh awal?")) return;
+      products = [...defaultProducts];
+      saveProductsToStorage();
+      if (syncEndpoint) { pushSharedCatalogToCloud().catch(() => {}); }
+      renderProducts();
+      renderAdminTable();
+      showToast("SixPleasureNine dikembalikan ke default");
+    }
+
+    ["searchInputDesktop", "searchInputMobile"].forEach(id => {
+      document.getElementById(id).addEventListener("input", (e) => {
+        searchQuery = e.target.value;
+        document.getElementById("searchInputDesktop").value = searchQuery;
+        document.getElementById("searchInputMobile").value = searchQuery;
+        renderProducts();
+      });
+    });
+
+
+    // Telegram Web App SDK Integration
+    const tgApp = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+    let isTelegramWebApp = false;
+
+    function applyTelegramThemeHints() {
+      if (!tgApp) return;
+      const tp = tgApp.themeParams || {};
+      if (tp.bg_color) {
+        document.body.style.backgroundColor = tp.bg_color;
+      }
+      if (tp.text_color) {
+        document.body.style.color = tp.text_color;
+      }
+    }
+
+    function getTelegramBuyerIdentity() {
+      const manualVal = (document.getElementById("buyerName")?.value || "").trim();
+      if (manualVal) return manualVal;
+      if (tgApp && tgApp.initDataUnsafe && tgApp.initDataUnsafe.user) {
+        const u = tgApp.initDataUnsafe.user;
+        if (u.username) return `@${u.username} (${u.id})`;
+        const fullName = [u.first_name, u.last_name].filter(Boolean).join(" ").trim();
+        return fullName ? `${fullName} (${u.id})` : `ID: ${u.id}`;
+      }
+      return "-";
+    }
+
+    function prefillFromTelegramUser() {
+      if (!tgApp || !tgApp.initDataUnsafe || !tgApp.initDataUnsafe.user) return;
+      const u = tgApp.initDataUnsafe.user;
+      const nameInput = document.getElementById("buyerName");
+      if (nameInput && !nameInput.value.trim()) {
+        if (u.username) {
+          nameInput.value = `@${u.username}`;
+        } else {
+          const fullName = [u.first_name, u.last_name].filter(Boolean).join(" ").trim();
+          if (fullName) nameInput.value = fullName;
+        }
+      }
+    }
+
+    function sendOrderToTelegramOrWhatsApp(message) {
+      if (isTelegramWebApp && tgApp) {
+        try {
+          if (typeof tgApp.sendData === "function" && tgApp.initData) {
+            tgApp.sendData(JSON.stringify({
+              type: "ORDER_CHECKOUT",
+              store: storeName,
+              message: message
+            }));
+          }
+        } catch (err) {
+          console.warn("tgApp.sendData fallback:", err);
+        }
+        if (typeof tgApp.openLink === "function") {
+          tgApp.openLink(`https://wa.me/${sellerPhone}?text=${encodeURIComponent(message)}`);
+          return;
+        }
+      }
+      window.open(`https://wa.me/${sellerPhone}?text=${encodeURIComponent(message)}`, "_blank");
+    }
+
+    function initTelegramWebApp() {
+      if (!tgApp) return;
+      isTelegramWebApp = Boolean(tgApp.initData || tgApp.platform);
+      if (!isTelegramWebApp) return;
+
+      tgApp.ready();
+      if (typeof tgApp.expand === "function") {
+        tgApp.expand();
+      }
+      applyTelegramThemeHints();
+      prefillFromTelegramUser();
+
+      if (typeof tgApp.onEvent === "function") {
+        tgApp.onEvent("themeChanged", applyTelegramThemeHints);
+      }
+    }
+
+
+    const SYNC_ENDPOINT_KEY = "SixPleasureNine_pastel_sync_endpoint";
+    const SYNC_KEY_STORAGE = "SixPleasureNine_pastel_sync_key";
+    let syncEndpoint = localStorage.getItem(SYNC_ENDPOINT_KEY) || "";
+    let syncApiKey = localStorage.getItem(SYNC_KEY_STORAGE) || "";
+
+    function updateSyncStatusBadge(text, badgeClass = "pastel-lavender") {
+      const el = document.getElementById("syncStatusBadge");
+      if (!el) return;
+      el.textContent = text;
+      el.className = `text-[11px] px-2.5 py-0.5 rounded-full font-semibold ${badgeClass}`;
+    }
+
+    function buildCatalogPayload() {
+      return {
+        updatedAt: new Date().toISOString(),
+        storeName,
+        qrisUrl,
+        products
+      };
+    }
+
+    function applyCatalogPayload(parsed) {
+      if (!parsed) return false;
+      const unwrapped = parsed.record && typeof parsed.record === "object" ? parsed.record : parsed;
+      const importedProducts = Array.isArray(unwrapped)
+        ? unwrapped
+        : (Array.isArray(unwrapped.products) ? unwrapped.products : null);
+      if (!importedProducts) return false;
+
+      products = importedProducts.map((item, idx) => ({
+        id: Number(item.id) || (idx + 1),
+        name: String(item.name || "Produk"),
+        category: item.category === "VIP" ? "VIP" : "Satuan",
+        price: Number(item.price) || 0,
+        sold: Number(item.sold) || 0,
+        image: item.image || (Array.isArray(item.images) && item.images[0]) || "",
+        images: Array.isArray(item.images) ? item.images : (item.image ? [item.image] : [])
+      }));
+
+      if (!Array.isArray(unwrapped)) {
+        if (unwrapped.storeName) {
+          storeName = String(unwrapped.storeName);
+          localStorage.setItem("SixPleasureNine_pastel_name", storeName);
+          const nameInput = document.getElementById("adminStoreName");
+          if (nameInput) nameInput.value = storeName;
+          applyStoreName();
+        }
+        if (unwrapped.qrisUrl) {
+          qrisUrl = String(unwrapped.qrisUrl);
+          localStorage.setItem("SixPleasureNine_pastel_qris", qrisUrl);
+          const qrisInput = document.getElementById("adminQrisUrl");
+          const qrisPrev = document.getElementById("adminQrisPreview");
+          if (qrisInput) qrisInput.value = qrisUrl.startsWith("data:image") ? "" : qrisUrl;
+          if (qrisPrev) qrisPrev.src = qrisUrl;
+        }
+      }
+
+      saveProductsToStorage();
+      renderProducts();
+      if (isAdminLoggedIn) {
+        renderAdminTable();
+      }
+      return true;
+    }
+
+    function getSyncHeaders() {
+      const headers = { "Content-Type": "application/json" };
+      if (syncApiKey) {
+        headers["X-Master-Key"] = syncApiKey;
+        headers["Authorization"] = syncApiKey.startsWith("Bearer ") ? syncApiKey : `Bearer ${syncApiKey}`;
+      }
+      return headers;
+    }
+
+    async function pullSharedCatalog(showFeedback = false) {
+      const candidateUrls = [];
+      if (syncEndpoint) candidateUrls.push(syncEndpoint);
+      candidateUrls.push("./catalog.json");
+
+      for (const url of candidateUrls) {
+        try {
+          const fetchOpts = { cache: "no-store" };
+          if (url === syncEndpoint && syncApiKey) {
+            fetchOpts.headers = getSyncHeaders();
+          }
+          const resp = await fetch(url, fetchOpts);
+          if (!resp.ok) continue;
+          const data = await resp.json();
+          const applied = applyCatalogPayload(data);
+          if (applied) {
+            updateSyncStatusBadge(
+              url === syncEndpoint ? "Tersinkron Publik (API)" : "Tersinkron Publik (catalog.json)",
+              "pastel-sage"
+            );
+            if (showFeedback) showToast("Katalog publik berhasil dimuat");
+            return true;
+          }
+        } catch (err) {
+          // Fallback silently to next source or localStorage
+        }
+      }
+
+      updateSyncStatusBadge(
+        syncEndpoint ? "Mode Lokal (Cek Endpoint)" : "Mode Lokal (Export/Import JSON)",
+        "pastel-lavender"
+      );
+      if (showFeedback) showToast("Menampilkan katalog lokal browser");
+      return false;
+    }
+
+    async function pushSharedCatalogToCloud() {
+      if (!syncEndpoint) return false;
+      const payload = buildCatalogPayload();
+      const bodyToSend = syncEndpoint.includes("jsonbin.io") ? payload : { record: payload, ...payload };
+      const resp = await fetch(syncEndpoint, {
+        method: "PUT",
+        headers: getSyncHeaders(),
+        body: JSON.stringify(bodyToSend)
+      });
+      if (!resp.ok) {
+        throw new Error(`HTTP ${resp.status}`);
+      }
+      updateSyncStatusBadge("Tersinkron Publik (API)", "pastel-sage");
+      return true;
+    }
+
+    async function saveSyncConfigAndPush() {
+      const epInput = document.getElementById("adminSyncEndpoint");
+      const keyInput = document.getElementById("adminSyncApiKey");
+      syncEndpoint = (epInput ? epInput.value : "").trim();
+      if (keyInput && keyInput.value.trim()) {
+        syncApiKey = keyInput.value.trim();
+      }
+      localStorage.setItem(SYNC_ENDPOINT_KEY, syncEndpoint);
+      localStorage.setItem(SYNC_KEY_STORAGE, syncApiKey);
+
+      if (!syncEndpoint) {
+        updateSyncStatusBadge("Mode Lokal (Export/Import JSON)", "pastel-lavender");
+        showToast("Pengaturan lokal disimpan. Gunakan Export/Import JSON atau catalog.json untuk berbagi.");
+        return;
+      }
+
+      try {
+        await pushSharedCatalogToCloud();
+        showToast("Katalog berhasil dipublikasikan ke semua orang!");
+      } catch (err) {
+        updateSyncStatusBadge("Gagal Publish (Cek URL/Key)", "pastel-peach");
+        showToast("Gagal publish ke endpoint: " + err.message);
+      }
+    }
+
+    async function createPublicJsonBin() {
+      const keyInput = document.getElementById("adminSyncApiKey");
+      const providedKey = (keyInput && keyInput.value.trim()) || syncApiKey || "";
+      const payload = buildCatalogPayload();
+      const headers = {
+        "Content-Type": "application/json",
+        "X-Bin-Name": `${storeName || "SixPleasureNine"}-Catalog`
+      };
+      if (providedKey) {
+        headers["X-Master-Key"] = providedKey;
+      }
+
+      try {
+        updateSyncStatusBadge("Membuat Endpoint Publik...", "pastel-peach");
+        const resp = await fetch("https://api.jsonbin.io/v3/b", {
+          method: "POST",
+          headers,
+          body: JSON.stringify(payload)
+        });
+        if (!resp.ok) {
+          throw new Error(`HTTP ${resp.status} — isi X-Master-Key JSONBin jika diminta`);
+        }
+        const data = await resp.json();
+        const binId = data && data.metadata && data.metadata.id;
+        if (!binId) {
+          throw new Error("ID bin tidak ditemukan pada respons");
+        }
+        const endpointUrl = `https://api.jsonbin.io/v3/b/${binId}`;
+        syncEndpoint = endpointUrl;
+        localStorage.setItem(SYNC_ENDPOINT_KEY, syncEndpoint);
+        const epInput = document.getElementById("adminSyncEndpoint");
+        if (epInput) epInput.value = endpointUrl;
+
+        const shareBox = document.getElementById("publicShareLinkBox");
+        if (shareBox) {
+          shareBox.innerHTML = `Endpoint publik aktif: <strong>${endpointUrl}</strong>. Bagikan link halaman toko ini agar semua pengunjung melihat katalog yang sama.`;
+          shareBox.classList.remove("hidden");
+        }
+        updateSyncStatusBadge("Tersinkron Publik (API)", "pastel-sage");
+        showToast("Endpoint katalog publik berhasil dibuat!");
+      } catch (err) {
+        updateSyncStatusBadge("Mode Lokal (Export/Import JSON)", "pastel-lavender");
+        showToast("Gagal membuat endpoint: " + err.message);
+      }
+    }
+
+    function exportCatalogJson() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        storeName,
+        qrisUrl,
+        products
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const safeName = (storeName || "katalog").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+      a.href = url;
+      a.download = `${safeName}-katalog.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Katalog berhasil di-export ke file JSON");
+    }
+
+    function importCatalogJson(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const importedProducts = Array.isArray(parsed)
+            ? parsed
+            : (Array.isArray(parsed.products) ? parsed.products : null);
+          if (!importedProducts) {
+            showToast("Format file JSON katalog tidak valid");
+            return;
+          }
+          products = importedProducts.map((item, idx) => ({
+            id: Number(item.id) || (idx + 1),
+            name: String(item.name || "Produk"),
+            category: item.category === "VIP" ? "VIP" : "Satuan",
+            price: Number(item.price) || 0,
+            sold: Number(item.sold) || 0,
+            image: item.image || (Array.isArray(item.images) && item.images[0]) || "",
+            images: Array.isArray(item.images) ? item.images : (item.image ? [item.image] : [])
+          }));
+          if (!Array.isArray(parsed)) {
+            if (parsed.storeName) {
+              storeName = String(parsed.storeName);
+              localStorage.setItem("SixPleasureNine_pastel_name", storeName);
+              document.getElementById("adminStoreName").value = storeName;
+              applyStoreName();
+            }
+            if (parsed.qrisUrl) {
+              qrisUrl = String(parsed.qrisUrl);
+              localStorage.setItem("SixPleasureNine_pastel_qris", qrisUrl);
+              document.getElementById("adminQrisUrl").value = qrisUrl.startsWith("data:image") ? "" : qrisUrl;
+              document.getElementById("adminQrisPreview").src = qrisUrl;
+            }
+          }
+          saveProductsToStorage();
+          if (syncEndpoint) { pushSharedCatalogToCloud().catch(() => {}); }
+          renderProducts();
+          renderAdminTable();
+          showToast(`Berhasil import ${products.length} produk dari JSON`);
+        } catch (err) {
+          showToast("Gagal membaca file JSON");
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+
+    function hydrateSyncInputs() {
+      const epEl = document.getElementById("adminSyncEndpoint");
+      if (epEl && syncEndpoint) epEl.value = syncEndpoint;
+    }
+
+    hydrateSyncInputs();
+    initTelegramWebApp();
+    applyStoreName();
+    renderCategories();
+    renderProducts();
+    updateCartUI();
+    pullSharedCatalog(false);
+  </script>
+</body>
+</html>
